@@ -1,0 +1,24 @@
+{
+  "name": "@local/dsh-lts-deploy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "LTS 环境部署 preset：在线/离线两种部署类型，SSH 登录目标服务器，克隆 one-ansible 与 gitee-ansible，先做基础环境部署，再按应用清单执行产品 playbook，并给出验收报告",
+  "exports": {
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "skills",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

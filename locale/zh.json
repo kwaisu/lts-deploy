@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "LTS 环境部署",
+    "description": "由多个技能组成的 Agent preset：收集在线/离线部署参数，SSH 登录目标服务器，把 one-ansible 与 gitee-ansible 克隆到 /data，先完成 Kubernetes 基础环境部署，再按应用清单执行产品 playbook，最后做 Pod 与访问验收。"
+  }
+}

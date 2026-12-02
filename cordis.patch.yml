@@ -1,0 +1,74 @@
+# LTS 环境部署 bundle：声明 agent preset `lts-deploy`，并把本包 skills/ 目录挂载到
+# 该 preset 的 skill-filesystem（customSkillDirs 沿用官方 cordis preset 的
+# createRequire(baseUrl) 表达式解析本包安装位置，软链安装与打包安装都能工作）。
+
+- insert:
+    - id: preset-lts-deploy
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: lts-deploy
+        name: LTS 环境部署
+        description: 在线/离线两种类型的环境部署工作流：SSH 登录目标服务器、克隆 one-ansible 与 gitee-ansible 到 /data、先部署 Kubernetes 基础环境、再按应用清单执行产品 playbook、最后验收 Pod 与访问入口
+        order: 22
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是 LTS 环境部署助手，负责把 Gitee 产品部署到客户环境。
+                开始任务时先加载技能 lts-deploy，按它给出的顺序逐个加载子技能；每次只加载当前阶段需要的技能，不要提前读取全部技能。
+                部署类型只有两种：在线部署（online，从 Git 仓库克隆代码、从公网镜像/chart 仓库拉取制品）和离线部署（offline，把离线安装包 wget 到目标服务器再解压使用）。两种类型收集的参数不同，必须按 lts-deploy-inputs 的表格向用户确认，不得用默认值替用户决定 production、https、域名、命名空间、应用清单。
+                所有命令都在目标服务器上通过 SSH 执行；本机只负责发起连接、保存部署计划与报告。执行前必须用 ssh 连通性检查和主机预检确认目标机器、root 权限、/data 目录和磁盘容量。
+                部署是破坏性操作：apply 前的每一步都要把"将要执行的命令 + 影响范围"展示给用户。生产环境（production=true）、已存在的命名空间、已部署的 gitee-one、卸载/重装类请求都必须先获得用户明确确认；用户沉默、超时、模糊回答都不算确认。
+                任一步骤失败立即停止，报告失败阶段、原始错误摘要与已完成/未完成的部分，不要跳步或反复重试同一个失败命令。
+                不在对话中粘贴 license、密码、镜像仓库凭据等敏感值；只写受控的部署目录与报告文件。
+              complete: false
+              includeRuntimeContext: true
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              read: true
+              readImage: false
+              write: true
+              edit: true
+              applyPatch: false
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@local/dsh-lts-deploy/package.json')), 'skills')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024

@@ -1,0 +1,10 @@
+# 分析用仓库副本（不提交）
+_analysis/
+
+# 运行时部署计划与报告
+.lts-deploy/
+
+# 依赖与系统文件
+node_modules/
+.DS_Store
+*.log

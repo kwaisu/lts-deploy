@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "LTS Environment Deploy",
+    "description": "An agent preset built from multiple skills: collect online or offline deployment inputs, SSH to the target server, clone one-ansible and gitee-ansible into /data, deploy the Kubernetes base environment first, then run product playbooks for the selected applications, and finally verify pods and access endpoints."
+  }
+}
