@@ -40,7 +40,7 @@
 git+https://github.com/kwaisu/lts-deploy.git
 ```
 
-也可以填 `https://github.com/kwaisu/lts-deploy` 或 `github:kwaisu/lts-deploy`。安装器会先 `git ls-remote` 探测仓库，再由 pnpm 拉取这个仓库的当前提交；没有构建脚本，不会触发构建授权。
+也可以填 pnpm 的 GitHub 简写 `github:kwaisu/lts-deploy`（已实测可装）。安装器会先 `git ls-remote` 探测仓库，再由 pnpm 拉取这个仓库的当前提交；没有构建脚本，不会触发构建授权。
 
 装好后在插件页确认「LTS 环境部署」处于启用状态，**新建会话**并在 preset 选择器里选它即可。
 
@@ -57,10 +57,10 @@ git+https://github.com/kwaisu/lts-deploy.git
 仓库里的 `dist/lts-deploy-1.0.0.tgz`（45KB）是打好的安装包，含 preset 声明、9 个技能、locale、图标与自检脚本。插件页可以填直链：
 
 ```
-https://github.com/kwaisu/lts-deploy/raw/main/dist/lts-deploy-1.0.0.tgz
+https://raw.githubusercontent.com/kwaisu/lts-deploy/main/dist/lts-deploy-1.0.0.tgz
 ```
 
-或把 tgz 下载到本机后填绝对路径 `/path/to/lts-deploy-1.0.0.tgz`。改了技能后重新打包：
+（`https://github.com/kwaisu/lts-deploy/raw/main/dist/lts-deploy-1.0.0.tgz` 也可以，但会多一次 302 跳转、明显更慢。）或把 tgz 下载到本机后填绝对路径 `/path/to/lts-deploy-1.0.0.tgz`（已实测）。改了技能后重新打包：
 
 ```bash
 pnpm pack --pack-destination dist
@@ -180,6 +180,7 @@ python3 scripts/check_bundle.py
 ├── cordis.patch.yml            # preset 声明 + 插件清单 + skills 挂载
 ├── locale/{zh,en}.json         # 插件市场的名称/描述
 ├── icon.svg
+├── dist/lts-deploy-1.0.0.tgz   # 打包好的安装文件（可直接下载安装）
 ├── scripts/check_bundle.py     # bundle 自检脚本（含日志约定校验）
 ├── skills/                     # 9 个技能
 │   ├── lts-deploy/
