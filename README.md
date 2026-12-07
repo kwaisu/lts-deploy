@@ -28,12 +28,61 @@
 
 ## 安装
 
-本目录本身就是一个 DSH bundle（`package.json` + `cordis.patch.yml`）。通过插件管理安装本目录后，会得到名为 **LTS 环境部署** 的 agent preset（id `lts-deploy`，order 22）：
+本仓库既是源码，也是一个可直接安装的 DSH bundle（`package.json` + `cordis.patch.yml`），**没有构建步骤、没有 install 脚本**。安装后得到名为 **LTS 环境部署** 的 agent preset（id `lts-deploy`，order 22），包含全部 9 个技能。
 
-- preset 内挂载 `skill-filesystem`，`customSkillDirs` 指向本包 `skills/`（用官方的 `createRequire(baseUrl)` 表达式解析安装位置，软链安装与打包安装都可用）；
-- 同时挂载 bash/jobs/fs/ask-user/todo/skill/present 与压缩组，无需额外配置。
+要求：DSH `0.2.2-rc.1` 或更高；Git 方式需要本机能访问 GitHub（或已配置代理）。
 
-安装后**新建会话**并选择该 preset 即可使用全部 9 个技能。
+### 方式一：只给一个 Git 仓库地址（推荐）
+
+在 DSH 的 **插件页 → 安装第三方插件**，填：
+
+```
+git+https://github.com/kwaisu/lts-deploy.git
+```
+
+也可以填 `https://github.com/kwaisu/lts-deploy` 或 `github:kwaisu/lts-deploy`。安装器会先 `git ls-remote` 探测仓库，再由 pnpm 拉取这个仓库的当前提交；没有构建脚本，不会触发构建授权。
+
+装好后在插件页确认「LTS 环境部署」处于启用状态，**新建会话**并在 preset 选择器里选它即可。
+
+也可以直接让 agent 装：
+
+```text
+用 plugin_manager 的 install_bundle 安装 git+https://github.com/kwaisu/lts-deploy.git
+```
+
+> Git 安装锁定的是安装时的提交；要升级到仓库最新版本，用插件页的更新/重装，或让 agent 先 remove_bundle 再 install_bundle。
+
+### 方式二：安装包文件（离线 / 内网）
+
+仓库里的 `dist/lts-deploy-1.0.0.tgz`（45KB）是打好的安装包，含 preset 声明、9 个技能、locale、图标与自检脚本。插件页可以填直链：
+
+```
+https://github.com/kwaisu/lts-deploy/raw/main/dist/lts-deploy-1.0.0.tgz
+```
+
+或把 tgz 下载到本机后填绝对路径 `/path/to/lts-deploy-1.0.0.tgz`。改了技能后重新打包：
+
+```bash
+pnpm pack --pack-destination dist
+mv dist/local-dsh-lts-deploy-<version>.tgz dist/lts-deploy-<version>.tgz
+```
+
+### 方式三：本地目录（开发调试）
+
+让 agent 执行：
+
+```text
+用 plugin_manager 的 install_bundle 安装 /绝对路径/lts-deploy
+```
+
+安装后同样到插件页确认启用，并在新会话选择「LTS 环境部署」。
+
+### 安装后自检
+
+- 插件页能看到 bundle「LTS 环境部署」，`preset-lts-deploy` 行 `enabled=true / active`；
+- 新建会话，preset 选择器出现「LTS 环境部署」（若页面已开着，先刷新一次）；
+- 会话里让 agent "列出可用技能"，应看到 9 个 `lts-deploy-*` 技能；
+- 仓库内可跑 `python3 scripts/check_bundle.py` 校验 bundle 完整性（输出 `[OK]`）。
 
 ## 使用示例
 

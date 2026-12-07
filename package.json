@@ -4,6 +4,21 @@
   "private": true,
   "type": "module",
   "description": "LTS 环境部署 preset：在线/离线两种部署类型，SSH 登录目标服务器，克隆 one-ansible 与 gitee-ansible，先做基础环境部署，再按应用清单执行产品 playbook，并给出验收报告",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kwaisu/lts-deploy.git"
+  },
+  "homepage": "https://github.com/kwaisu/lts-deploy#readme",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "dsh-agent-preset",
+    "deployment",
+    "ansible",
+    "gitee"
+  ],
   "exports": {
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
@@ -14,6 +29,7 @@
     "locale/*.json",
     "icon.svg",
     "skills",
+    "scripts",
     "README.md"
   ],
   "dsh": {
