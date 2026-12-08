@@ -54,13 +54,13 @@ git+https://github.com/kwaisu/lts-deploy.git
 
 ### 方式二：安装包文件（离线 / 内网）
 
-仓库里的 `dist/lts-deploy-1.0.0.tgz`（45KB）是打好的安装包，含 preset 声明、9 个技能、locale、图标与自检脚本。插件页可以填直链：
+仓库里的 `dist/lts-deploy-1.1.0.tgz`（46KB）是打好的安装包，含 preset 声明、9 个技能、locale、图标与自检脚本。插件页可以填直链：
 
 ```
-https://raw.githubusercontent.com/kwaisu/lts-deploy/main/dist/lts-deploy-1.0.0.tgz
+https://raw.githubusercontent.com/kwaisu/lts-deploy/main/dist/lts-deploy-1.1.0.tgz
 ```
 
-（`https://github.com/kwaisu/lts-deploy/raw/main/dist/lts-deploy-1.0.0.tgz` 也可以，但会多一次 302 跳转、明显更慢。）或把 tgz 下载到本机后填绝对路径 `/path/to/lts-deploy-1.0.0.tgz`（已实测）。改了技能后重新打包：
+（`https://github.com/kwaisu/lts-deploy/raw/main/dist/lts-deploy-1.1.0.tgz` 也可以，但会多一次 302 跳转、明显更慢。）或把 tgz 下载到本机后填绝对路径 `/path/to/lts-deploy-1.1.0.tgz`（已实测）。改了技能后重新打包：
 
 ```bash
 pnpm pack --pack-destination dist
@@ -77,19 +77,28 @@ mv dist/local-dsh-lts-deploy-<version>.tgz dist/lts-deploy-<version>.tgz
 
 安装后同样到插件页确认启用，并在新会话选择「LTS 环境部署」。
 
-### 方式四：只用技能（通用 skills 包）
+### 方式四：只用技能（通用 skills 包，支持 Claude Code）
 
-不需要 preset、只想在现有 agent 里加这套技能时，用 `dist/lts-deploy.zip`（55KB，9 个技能 + 安装脚本）：
+不需要 preset、只想在现有 agent 里加这套技能时，用 `dist/lts-deploy.zip`（9 个技能 + 安装脚本，同时是一个合法的 Claude Code 插件）。
 
 ```bash
-unzip lts-deploy.zip && cd lts-deploy-skills
-./install.sh                              # 装到 ${DSH_HOME:-~/.dsh}/skills
-./install.sh --project /path/to/repo      # 装到 <repo>/.dsh/skills（项目级）
-./install.sh --dest /path/to/skills       # 装到指定技能根目录
-./install.sh --link                       # 软链安装
+unzip -d lts-deploy lts-deploy.zip && cd lts-deploy
+
+# DSH
+./install.sh                              # ${DSH_HOME:-~/.dsh}/skills
+./install.sh --dsh-project /path/to/repo  # <repo>/.dsh/skills
+./install.sh --dsh-dest /path/to/skills   # 指定技能根目录
+
+# Claude Code
+./install.sh --claude                     # ~/.claude/skills
+./install.sh --claude-project /path/to/repo   # <repo>/.claude/skills
+claude --plugin-dir "$PWD"                # 或按插件加载（会话级）
+claude --plugin-dir /path/to/lts-deploy.zip   # 直接用 zip
 ```
 
-任何挂载了 `skill-filesystem` + `tool-skill` 的 preset（standard / cordis / 自定义）都能发现这些技能；已安装本 bundle 的话无需再装（会重复）。技能清单与依赖见包内 `README.md`。
+- DSH：任何挂载了 `skill-filesystem` + `tool-skill` 的 preset（standard / cordis / 自定义）都能发现这些技能；已安装本 bundle 的话无需再装。
+- Claude Code：技能会变成 `/lts-deploy` 等斜杠命令，也可以自然语言触发；包根目录带 `.claude-plugin/plugin.json`，`claude plugin validate .` 可校验。
+- 跨宿主的工具名差异（提问工具、`present` 等）见包内 `README.md` 的「跨宿主兼容说明」。
 
 ### 安装后自检
 
@@ -194,8 +203,8 @@ python3 scripts/check_bundle.py
 ├── cordis.patch.yml            # preset 声明 + 插件清单 + skills 挂载
 ├── locale/{zh,en}.json         # 插件市场的名称/描述
 ├── icon.svg
-├── dist/lts-deploy-1.0.0.tgz   # bundle 安装包（preset + 技能，可直接下载安装）
-├── dist/lts-deploy.zip         # 通用 skills 包（9 个技能 + install.sh，可脱离本 preset 使用）
+├── dist/lts-deploy-1.1.0.tgz   # bundle 安装包（preset + 技能，可直接下载安装）
+├── dist/lts-deploy.zip         # 通用 skills 包（9 个技能 + install.sh + Claude Code 插件清单）
 ├── scripts/check_bundle.py     # bundle 自检脚本（含日志约定校验）
 ├── skills/                     # 9 个技能
 │   ├── lts-deploy/

@@ -25,7 +25,7 @@ run_log() { local s=$1 desc=$2; shift 3; log_line START "$desc"; "$@" 2>&1 | tee
 - `online`：目标服务器能访问公网，代码用 `git clone`，镜像与 chart 来自公网仓库。
 - `offline`：目标服务器不能访问公网（或客户要求离线），代码与制品来自离线安装包，用 `wget` 下载后解压到 `/data`。
 
-用户没说明时用 `ask_user_question` 二选一，并附一句差异说明（见 `lts-deploy` 技能的类型对照表）。
+用户没说明时用提问工具（DSH `ask_user_question` / Claude Code `AskUserQuestion`）二选一，并附一句差异说明（见 `lts-deploy` 技能的类型对照表）。
 
 ## 二、参数表
 
@@ -80,7 +80,7 @@ run_log() { local s=$1 desc=$2; shift 3; log_line START "$desc"; "$@" 2>&1 | tee
 
 产品位共 13 个：**底座 `one` 固定 1 个（自动包含，不用勾选），用户可选 12 个**。下表是可选应用；`gitee-one` 是底座，任何清单都自动包含且最先部署。`opera` 属于 `pipe` 的组件（主机管理），跟随 pipe 部署，**不作为独立产品提供选择**。
 
-用 `ask_user_question` 收集 `apps` 时按多选列这 12 个（`code`、`team`、`pipe`、`scan`、`insight`、`wiki`、`repo`、`gid`、`cloudide`、`ops`、`backup`、`sense`）；`sense` 只在 `namespace=gitee` 时提供，`cloudide` 仅域名+x86、且依赖 `code`，选型时先问清这两点。
+用提问工具收集 `apps` 时按多选列这 12 个（`code`、`team`、`pipe`、`scan`、`insight`、`wiki`、`repo`、`gid`、`cloudide`、`ops`、`backup`、`sense`）；`sense` 只在 `namespace=gitee` 时提供，`cloudide` 仅域名+x86、且依赖 `code`，选型时先问清这两点。
 
 | 应用 | playbook | 必传变量（除 `namespace`/`host`） | 依赖/备注 |
 |---|---|---|---|
@@ -172,7 +172,7 @@ log_line SUMMARY "inputs-ready：mode=<online|offline> 目标=<masterIp> 域名=
 
 ## 六、交互技巧
 
-- 一次 `ask_user_question` 最多问 3~4 个问题；参数多时按"服务器与登录 → 仓库与网络 → 域名与命名空间 → 应用与开关"分两三轮收集。
+- 一次提问最多问 3~4 个问题；参数多时按"服务器与登录 → 仓库与网络 → 域名与命名空间 → 应用与开关"分两三轮收集。
 - 用户给出 IP 列表但没给密码/密钥时，不要默认用密码重试；先问认证方式。
 - 用户说"按默认来"时，把默认值列出来让他确认一次，尤其是 `production`、`https`、`demoInit`、`apps`。
 - 用户提供的域名带 `http://` 或结尾 `/` 时，规范化后回显给用户确认。
