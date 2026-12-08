@@ -35,6 +35,14 @@ cp -R lts-deploy* "${DSH_HOME:-$HOME/.dsh}/skills/"
 
 入口技能是 `lts-deploy`（编排工作流），其余是阶段技能：inputs / host / online / offline / base / apps / autotest / verify。
 
+## 单技能 zip
+
+`dist/skill-zips/<技能名>.zip` 是每个技能单独的包，zip 根就是技能目录（`<技能名>/SKILL.md`），可直接上传到支持 Agent Skills 的平台，或：
+
+```bash
+unzip lts-deploy-apps.zip -d ~/.claude/skills/
+```
+
 ## 校验
 
 在仓库根目录执行：

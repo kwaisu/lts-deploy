@@ -114,7 +114,7 @@ python3 scripts/build_agent_skills.py --check
 python3 scripts/build_agent_skills.py
 ```
 
-`dist/agent-skills/README.md` 里有技能清单与使用说明；生成逻辑在 `scripts/build_agent_skills.py`（只保留规范字段、校验长度与命名、替换宿主私有说法）。
+`dist/agent-skills/README.md` 里有技能清单与使用说明；**每个技能还单独打了 zip**，放在 `dist/skill-zips/<技能名>.zip`（zip 根为技能目录，可直接上传或 `unzip -d <技能根>` 安装）。生成逻辑在 `scripts/build_agent_skills.py`（只保留规范字段、校验长度与命名、生成单技能 zip、替换宿主私有说法）。
 
 ### 安装后自检
 
@@ -222,6 +222,7 @@ python3 scripts/check_bundle.py
 ├── dist/lts-deploy-1.1.0.tgz   # bundle 安装包（preset + 技能，可直接下载安装）
 ├── dist/lts-deploy.zip         # 通用 skills 包（9 个技能 + install.sh + Claude Code 插件清单）
 ├── dist/agent-skills/          # Agent Skills 规范版技能集合（9 个技能目录 + README）
+├── dist/skill-zips/            # 每个技能一个 zip（<技能名>/SKILL.md 为根）
 ├── scripts/check_bundle.py     # bundle 自检脚本（含日志约定校验）
 ├── scripts/build_agent_skills.py  # 生成/校验 Agent Skills 规范版（dist/agent-skills/）
 ├── skills/                     # 9 个技能

@@ -19,6 +19,7 @@ import os
 import re
 import shutil
 import sys
+import zipfile
 
 try:
     import yaml
@@ -29,6 +30,7 @@ except ImportError:  # pragma: no cover
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "skills")
 OUT = os.path.join(ROOT, "dist", "agent-skills")
+ZIPS = os.path.join(ROOT, "dist", "skill-zips")
 
 ALLOWED_KEYS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -148,6 +150,7 @@ def build() -> None:
         print(f"生成 {name}")
 
     write_readme(version)
+    build_zips(skills)
 
 
 def write_readme(version: str) -> None:
@@ -182,6 +185,14 @@ cp -R lts-deploy* "${{DSH_HOME:-$HOME/.dsh}}/skills/"
 
 入口技能是 `lts-deploy`（编排工作流），其余是阶段技能：inputs / host / online / offline / base / apps / autotest / verify。
 
+## 单技能 zip
+
+`dist/skill-zips/<技能名>.zip` 是每个技能单独的包，zip 根就是技能目录（`<技能名>/SKILL.md`），可直接上传到支持 Agent Skills 的平台，或：
+
+```bash
+unzip lts-deploy-apps.zip -d ~/.claude/skills/
+```
+
 ## 校验
 
 在仓库根目录执行：
@@ -196,6 +207,49 @@ python3 scripts/build_agent_skills.py           # 源技能变更后重新生成
     open(os.path.join(OUT, "README.md"), "w", encoding="utf-8").write(content)
 
 
+def build_zips(skills: list[str]) -> None:
+    if os.path.isdir(ZIPS):
+        shutil.rmtree(ZIPS)
+    os.makedirs(ZIPS)
+    for name in skills:
+        src = os.path.join(OUT, name)
+        target = os.path.join(ZIPS, f"{name}.zip")
+        with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+            for root, _dirs, files in os.walk(src):
+                for filename in sorted(files):
+                    path = os.path.join(root, filename)
+                    arcname = os.path.join(name, os.path.relpath(path, src))
+                    archive.write(path, arcname)
+        print(f"打包 {name}.zip")
+    open(os.path.join(ZIPS, "README.md"), "w", encoding="utf-8").write(
+        """# 单技能 zip 包
+
+每个 zip 以技能目录为根（`<skill-name>/SKILL.md`），符合 Agent Skills 分发约定：
+
+- 上传 Claude / 其它平台：直接把 `lts-deploy-*.zip` 作为技能包上传；
+- 本地安装：`unzip lts-deploy-apps.zip -d ~/.claude/skills/`（或 DSH 的 `~/.dsh/skills/`），得到 `<skills>/lts-deploy-apps/SKILL.md`；
+- 全部技能一起装：用上一级目录的 `lts-deploy.zip` 或 `agent-skills/`。
+
+由 `python3 scripts/build_agent_skills.py` 生成，`--check` 会校验每个 zip 的顶层目录与 SKILL.md。
+"""
+    )
+
+
+def check_zips(skills: list[str], problems: list[str]) -> None:
+    for name in skills:
+        path = os.path.join(ZIPS, f"{name}.zip")
+        if not os.path.isfile(path):
+            problems.append(f"缺 zip：{name}.zip")
+            continue
+        with zipfile.ZipFile(path) as archive:
+            names = archive.namelist()
+        tops = {n.split("/")[0] for n in names if n and not n.endswith("/")}
+        if tops != {name}:
+            problems.append(f"{name}.zip：顶层目录应为 {name}，实际 {sorted(tops)}")
+        if f"{name}/SKILL.md" not in names:
+            problems.append(f"{name}.zip：缺 {name}/SKILL.md")
+
+
 def check() -> int:
     problems: list[str] = []
     if not os.path.isdir(OUT):
@@ -206,6 +260,7 @@ def check() -> int:
         problems.append(f"技能数量为 {len(skills)}，预期 9")
     for name in skills:
         validate(os.path.join(OUT, name), problems)
+    check_zips(skills, problems)
     if problems:
         for problem in problems:
             print(f"[ERROR] {problem}", file=sys.stderr)
