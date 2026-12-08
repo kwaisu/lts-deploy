@@ -100,6 +100,22 @@ claude --plugin-dir /path/to/lts-deploy.zip   # 直接用 zip
 - Claude Code：技能会变成 `/lts-deploy` 等斜杠命令，也可以自然语言触发；包根目录带 `.claude-plugin/plugin.json`，`claude plugin validate .` 可校验。
 - 跨宿主的工具名差异（提问工具、`present` 等）见包内 `README.md` 的「跨宿主兼容说明」。
 
+### 方式五：Agent Skills 规范版（`dist/agent-skills/`）
+
+`dist/agent-skills/` 是按 [Agent Skills 规范](https://agentskills.io/specification) 生成的一套技能目录：每个技能只保留规范允许的 frontmatter 字段（`name`、`description`、`compatibility`、`metadata`），去掉宿主私有字段，适合严格按规范分发、做格式校验或接入其它 agent 平台。
+
+```bash
+# 直接复制到任一兼容 Agent Skills 的技能根目录
+cp -R dist/agent-skills/lts-deploy* ~/.claude/skills/
+cp -R dist/agent-skills/lts-deploy* "${DSH_HOME:-~/.dsh}/skills/"
+
+# 校验 / 源技能改动后重新生成
+python3 scripts/build_agent_skills.py --check
+python3 scripts/build_agent_skills.py
+```
+
+`dist/agent-skills/README.md` 里有技能清单与使用说明；生成逻辑在 `scripts/build_agent_skills.py`（只保留规范字段、校验长度与命名、替换宿主私有说法）。
+
 ### 安装后自检
 
 - 插件页能看到 bundle「LTS 环境部署」，`preset-lts-deploy` 行 `enabled=true / active`；
@@ -205,7 +221,9 @@ python3 scripts/check_bundle.py
 ├── icon.svg
 ├── dist/lts-deploy-1.1.0.tgz   # bundle 安装包（preset + 技能，可直接下载安装）
 ├── dist/lts-deploy.zip         # 通用 skills 包（9 个技能 + install.sh + Claude Code 插件清单）
+├── dist/agent-skills/          # Agent Skills 规范版技能集合（9 个技能目录 + README）
 ├── scripts/check_bundle.py     # bundle 自检脚本（含日志约定校验）
+├── scripts/build_agent_skills.py  # 生成/校验 Agent Skills 规范版（dist/agent-skills/）
 ├── skills/                     # 9 个技能
 │   ├── lts-deploy/
 │   ├── lts-deploy-inputs/
