@@ -77,6 +77,20 @@ mv dist/local-dsh-lts-deploy-<version>.tgz dist/lts-deploy-<version>.tgz
 
 安装后同样到插件页确认启用，并在新会话选择「LTS 环境部署」。
 
+### 方式四：只用技能（通用 skills 包）
+
+不需要 preset、只想在现有 agent 里加这套技能时，用 `dist/lts-deploy.zip`（55KB，9 个技能 + 安装脚本）：
+
+```bash
+unzip lts-deploy.zip && cd lts-deploy-skills
+./install.sh                              # 装到 ${DSH_HOME:-~/.dsh}/skills
+./install.sh --project /path/to/repo      # 装到 <repo>/.dsh/skills（项目级）
+./install.sh --dest /path/to/skills       # 装到指定技能根目录
+./install.sh --link                       # 软链安装
+```
+
+任何挂载了 `skill-filesystem` + `tool-skill` 的 preset（standard / cordis / 自定义）都能发现这些技能；已安装本 bundle 的话无需再装（会重复）。技能清单与依赖见包内 `README.md`。
+
 ### 安装后自检
 
 - 插件页能看到 bundle「LTS 环境部署」，`preset-lts-deploy` 行 `enabled=true / active`；
@@ -180,7 +194,8 @@ python3 scripts/check_bundle.py
 ├── cordis.patch.yml            # preset 声明 + 插件清单 + skills 挂载
 ├── locale/{zh,en}.json         # 插件市场的名称/描述
 ├── icon.svg
-├── dist/lts-deploy-1.0.0.tgz   # 打包好的安装文件（可直接下载安装）
+├── dist/lts-deploy-1.0.0.tgz   # bundle 安装包（preset + 技能，可直接下载安装）
+├── dist/lts-deploy.zip         # 通用 skills 包（9 个技能 + install.sh，可脱离本 preset 使用）
 ├── scripts/check_bundle.py     # bundle 自检脚本（含日志约定校验）
 ├── skills/                     # 9 个技能
 │   ├── lts-deploy/
